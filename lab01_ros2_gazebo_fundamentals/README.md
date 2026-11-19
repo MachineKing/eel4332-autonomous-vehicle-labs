@@ -1,8 +1,53 @@
 # Lab 1 — ROS 2 and Gazebo Fundamentals
 
+## Before you start — use the current course files
+
+**Expected branch: `main`.** This is the current `main` assignment. First-time user? Fork and clone using [Setup Part 6](../lab00_setup/README.md#part-6--fork-and-clone-the-course-repository). An old ZIP download or an unchanged fork may contain obsolete commands.
+
+In Ubuntu/WSL, save all editor files and check:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs
+git remote -v
+git branch --show-current
+git status --short
+```
+
+`origin` must be your GitHub fork; `upstream` must be `hoanbklucky/eel4332-autonomous-vehicle-labs`. The branch must match the expected name. **If the branch differs or status lists changes, stop here:** [save/commit your work and follow the branch/update guide](../docs/UPDATING_COURSE_REPOSITORY.md) before proceeding. Do not discard edits, especially robot Xacro/configuration changes or maps.
+
+Once on the correct branch with a clean working tree:
+
+```bash
+git fetch upstream &&
+git merge --no-edit upstream/main &&
+git merge-base --is-ancestor upstream/main HEAD &&
+echo "Current checkout includes the latest fetched main course commits"
+git log -1 --oneline
+```
+
+Continue only after the inclusion check succeeds. Reopen **this local README** in VS Code (**WSL: Ubuntu**) and follow it. VS Code Sync or pulling your fork alone does not fetch instructor updates; push your combined commits to your fork after a successful update. A Git update changes files, not installed packages: rebuild only when this lab's setup says it is needed.
+
+## Open in VS Code through WSL
+
+After cloning the repository, open **Windows Terminal / PowerShell**, run `wsl`, then run these commands in **Ubuntu/WSL**:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs
+code .
+```
+
+Confirm VS Code shows **WSL: Ubuntu** (or your Ubuntu distribution) in the lower-left corner. Open `lab01_ros2_gazebo_fundamentals/README.md` in Explorer. Choose **Terminal → New Terminal**; when working from this lab directory, run:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs/lab01_ros2_gazebo_fundamentals
+```
+
+Use that Ubuntu terminal for the commands below; follow any later `cd` commands as written. This assumes VS Code is installed on Windows with the **WSL extension**. If the repository is not cloned yet, complete Lab 00's clone step first.
+
+
 ## Mission
 
-Build a working mental model of ROS 2 and Gazebo before using the complete TurtleBot/Nav2 simulation in Lab 2. You will inspect small ROS systems, compare communication patterns, build and launch a ROS package, inspect a Gazebo world, and create one explicit Gazebo-to-ROS bridge.
+Build a working mental model of ROS 2 and Gazebo before manually driving TurtleBot in Lab 2, modeling its motion in Lab 3, and using the complete TurtleBot/Nav2 system in Lab 4. You will inspect small ROS systems, compare communication patterns, build and launch a ROS package, inspect a Gazebo world, and create one explicit Gazebo-to-ROS bridge.
 
 ## Learning Objectives
 
@@ -54,7 +99,25 @@ lab01_ros2_gazebo_fundamentals/
 └── results/
 ```
 
+## Learning Path and Visible Checkpoints
+
+This lab follows the same engineering pattern used later in the course: establish a baseline, observe messages and behavior, make one controlled change, and test its effect.
+
+| Stage | What you are learning | Visible checkpoint |
+|---|---|---|
+| Baseline ROS graph | How publishers, topics, and subscribers connect | `rqt_graph` shows the expected node–topic–node chain. |
+| Measure communication | How rates, types, and parameters describe live behavior | The measured topic rate is close to the configured rate. |
+| Build and launch | How a package becomes a runnable ROS installation | `ros2 run` and the launch file discover the package after its overlay is sourced. |
+| Change and retest | How a parameter changes behavior without changing code | `/practice/count` changes from approximately 5 Hz to approximately 2 Hz. |
+| Compare communication systems | Why Gazebo data is not automatically ROS data | Gazebo `/clock` appears in ROS only while the bridge is running. |
+
+The screenshots and expected-output blocks in the three guides are reference checkpoints. Your values and window layout may differ, but the stated relationship or behavior must be visible before you continue.
+
+**Optional challenge after the required work:** Close the bridge, predict what ROS will report for `/clock`, test your prediction, and then restore the working bridge. This is not an additional submission unless the instructor assigns it.
+
 ## Step-by-Step Procedure
+
+The sequence below moves from ROS 2 communication, to building your own package, and finally to Gazebo. Each stage makes the next one easier to interpret instead of treating the tools as unrelated commands.
 
 Complete the following guides in order. Do not skip directly to the larger Gazebo exercise.
 
@@ -109,4 +172,4 @@ Store locally generated evidence in `lab01_ros2_gazebo_fundamentals/results/` un
 - Close older Gazebo instances before relaunching the practice world.
 - Use the repository [troubleshooting guide](../docs/TROUBLESHOOTING.md) for installation, workspace, bridge, and graphics problems.
 
-After completing this lab, continue to [Lab 2 — Autonomous-System Architecture and Sensors](../lab02_system_architecture_sensors/README.md).
+After completing this lab, continue to [Lab 2 — TurtleBot Playground](../lab02_turtlebot_playground/README.md).

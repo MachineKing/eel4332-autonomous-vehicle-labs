@@ -2,11 +2,26 @@
 
 [Lab 1 overview](README.md) | [Part 2: Packages, Workspaces, and Launch](ros2_fundamentals_part2.md)
 
+## Before You Begin — Update Course Files
+
+In a **WSL/Ubuntu Terminal**, go to your local course repository and check for changes:
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs
+git status --short
+```
+
+**Command breakdown:** `cd` changes to the repository directory; `~` means your Ubuntu home directory. `git status --short` gives a compact list of local changes and prints nothing when the working tree is clean.
+
+If the command prints nothing, run `git pull --rebase`. If it lists files, protect your work first by following [Updating the Course Repository](../docs/UPDATING_COURSE_REPOSITORY.md). Use your actual repository path if you cloned it elsewhere.
+
 ## Purpose
 
-Complete Part 1 before Part 2. It introduces the ROS graph and the four interaction patterns students will use throughout the course: topics, services, actions, and parameters. Allow approximately 45–60 minutes.
+Complete Part 1 before Part 2. It introduces the ROS graph and the four interaction patterns students will use throughout the course: topics, services, actions, and parameters. Allow approximately 60–75 minutes.
 
-Run **one command block at a time** and examine its output before continuing. After running a command, expand **Expected output** to compare your result with the example screenshot. Do not copy an entire practice section into the WSL/Ubuntu Terminal at once. Commands split across two displayed lines with a trailing `\` are one command, not two commands.
+Run **one command block at a time** and examine its output before continuing. After running a command, expand **Expected output** to compare your result with the example output or screenshot. Do not copy an entire practice section into the WSL/Ubuntu Terminal at once. Commands split across two displayed lines with a trailing `\` are one command, not two commands.
+
+Use the [WSL/Ubuntu Terminal shortcuts from Lab 00](../lab00_setup/README.md#wslubuntu-terminal-shortcuts) to complete long names with `Tab`, recall commands with the arrow keys or `Ctrl+R`, and edit commands instead of retyping them.
 
 The official [ROS 2 Jazzy beginner CLI tutorials](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools.html) provide additional explanations and examples.
 
@@ -65,11 +80,15 @@ Use the diagram as a map while completing the practices. The command output and 
 
 ## Practice 1 — Source ROS in Every WSL/Ubuntu Terminal
 
+**Why this practice matters:** Sourcing tells the current terminal where ROS 2 commands and packages are located; without it, otherwise correct commands may appear to be missing.
+
 Open a WSL/Ubuntu Terminal and run:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 ```
+
+**Command breakdown:** `source` executes the Jazzy setup script in the current shell, adding ROS 2 commands, packages, and environment variables to this terminal.
 
 Confirm the selected ROS distribution:
 
@@ -77,17 +96,23 @@ Confirm the selected ROS distribution:
 echo "$ROS_DISTRO"
 ```
 
+**Command breakdown:** `echo` prints a value, and `$ROS_DISTRO` expands to the selected ROS distribution stored in that environment variable.
+
 Locate the ROS 2 command:
 
 ```bash
 which ros2
 ```
 
+**Command breakdown:** `which` prints the executable that the shell will run for `ros2`, confirming that it comes from the Jazzy installation.
+
 The expected distribution is `jazzy`, and `which ros2` should resolve to `/opt/ros/jazzy/bin/ros2`.
 
 `source` changes the environment of the current shell only. Every newly opened WSL/Ubuntu Terminal must source ROS, either manually or through `~/.bashrc`. Commands entered at a PowerShell prompt are not Ubuntu commands; enter `wsl` first.
 
 ## Practice 2 — Run and Inspect Publisher/Subscriber Nodes
+
+**Why this practice matters:** A small talker/listener system makes continuous, typed topic communication visible before you encounter a larger robot graph.
 
 The system in this practice has the following intended ROS graph:
 
@@ -122,6 +147,8 @@ In **WSL/Ubuntu Terminal 1**, start a publisher:
 source /opt/ros/jazzy/setup.bash
 ```
 
+**Command breakdown:** Source ROS 2 separately in Terminal 1 because each terminal has its own environment.
+
 ```bash
 ros2 run demo_nodes_py talker
 ```
@@ -142,6 +169,8 @@ Keep it running. In **WSL/Ubuntu Terminal 2**, inspect the graph:
 ```bash
 source /opt/ros/jazzy/setup.bash
 ```
+
+**Command breakdown:** Source ROS 2 in Terminal 2 before using its graph-inspection commands.
 
 List the running nodes:
 
@@ -270,6 +299,8 @@ In **WSL/Ubuntu Terminal 3**, start a subscriber:
 source /opt/ros/jazzy/setup.bash
 ```
 
+**Command breakdown:** Source ROS 2 in Terminal 3 before starting the listener node.
+
 ```bash
 ros2 run demo_nodes_py listener
 ```
@@ -309,6 +340,8 @@ Visualize the live graph from WSL/Ubuntu Terminal 2:
 ```bash
 rqt_graph
 ```
+
+**Command breakdown:** `rqt_graph` starts the graphical ROS graph viewer. It discovers running nodes and the topic connections between them.
 
 When the `rqt_graph` window opens:
 
@@ -366,11 +399,15 @@ Then stop the listener.
 
 ## Practice 3 — Services, Parameters, and Actions
 
+**Why this practice matters:** Using each interaction pattern helps you recognize when a robot needs a one-time request, a configurable setting, or a longer task with feedback instead of a continuous topic stream.
+
 In WSL/Ubuntu Terminal 1, start turtlesim:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 ```
+
+**Command breakdown:** Source ROS 2 in Terminal 1 before starting turtlesim.
 
 ```bash
 ros2 run turtlesim turtlesim_node
@@ -394,6 +431,8 @@ In WSL/Ubuntu Terminal 2:
 ```bash
 source /opt/ros/jazzy/setup.bash
 ```
+
+**Command breakdown:** Source ROS 2 in Terminal 2 before inspecting or calling turtlesim services.
 
 List available services and their types:
 
@@ -474,6 +513,111 @@ A second turtle should appear. The request contains input fields; the service re
 *The new turtle appears at the requested position while the original turtle remains in the simulation.*
 
 </details>
+
+### Move the turtle to exact positions
+
+The `/turtle1/teleport_absolute` service places the original turtle at an exact pose. In turtlesim, `x` increases toward the right, `y` increases toward the top, and `theta` is the heading in radians.
+
+First inspect the service type and its request fields:
+
+```bash
+ros2 service type /turtle1/teleport_absolute
+```
+
+**Command breakdown:** `ros2 service type SERVICE_NAME` prints the interface type required to call that service. Here it identifies the request format for `/turtle1/teleport_absolute`.
+
+<details>
+<summary>Expected output</summary>
+
+```text
+turtlesim/srv/TeleportAbsolute
+```
+
+*This is the interface type required to inspect or call the service.*
+
+</details>
+
+```bash
+ros2 interface show turtlesim/srv/TeleportAbsolute
+```
+
+**Command breakdown:** `service type` identifies the interface as `turtlesim/srv/TeleportAbsolute`. `interface show` reveals that its request requires `x`, `y`, and `theta` values. This service has no response fields.
+
+<details>
+<summary>Expected output</summary>
+
+```text
+float32 x
+float32 y
+float32 theta
+---
+```
+
+*The fields above `---` form the request. Nothing appears below it because this service returns no data fields.*
+
+</details>
+
+Move `/turtle1` near the upper-right area of the window, facing right:
+
+```bash
+ros2 service call /turtle1/teleport_absolute \
+  turtlesim/srv/TeleportAbsolute "{x: 8.0, y: 8.0, theta: 0.0}"
+```
+
+**Command breakdown:** `service call` sends one request to the `/turtle1/teleport_absolute` service. `turtlesim/srv/TeleportAbsolute` specifies the required service interface. The YAML request supplies its three input fields: `x: 8.0` and `y: 8.0` set the position, while `theta: 0.0` sets the heading in radians. A heading of `0.0` points right.
+
+<details>
+<summary>Expected output</summary>
+
+```text
+waiting for service to become available...
+requester: making request: turtlesim.srv.TeleportAbsolute_Request(
+  x=8.0, y=8.0, theta=0.0)
+
+response:
+turtlesim.srv.TeleportAbsolute_Response()
+```
+
+*The exact formatting may vary. An empty `TeleportAbsolute_Response()` is successful: it is empty because the service definition has no response fields. The turtle's new position in the simulator is the visible result.*
+
+</details>
+
+Move it to another position, this time facing upward:
+
+```bash
+ros2 service call /turtle1/teleport_absolute \
+  turtlesim/srv/TeleportAbsolute "{x: 8.0, y: 2.0, theta: 1.57}"
+```
+
+**Command breakdown:** This repeats `service call` with a new YAML request. The position becomes `(8.0, 2.0)`, and `theta: 1.57` turns the turtle to approximately 90 degrees, pointing upward.
+
+This request uses the same service and interface but supplies a different pose. The heading `1.57` radians is approximately 90 degrees, so the turtle points upward. It should produce the same empty response form as the first call.
+
+Confirm the turtle's current pose:
+
+```bash
+ros2 topic echo /turtle1/pose --once
+```
+
+**Command breakdown:** `topic echo` temporarily subscribes to `/turtle1/pose` and prints a pose message. The `--once` option exits after receiving one message. In addition to position and heading, the message reports the turtle's current linear and angular velocities.
+
+<details>
+<summary>Expected output</summary>
+
+```text
+x: 8.0
+y: 2.0
+theta: 1.57
+linear_velocity: 0.0
+angular_velocity: 0.0
+---
+```
+
+*Values may differ slightly because of floating-point representation. The position and heading should be close to the most recent teleport request, and the velocities should be zero while the turtle is stationary.*
+
+</details>
+
+The reported `x`, `y`, and `theta` values should be close to those in the most recent request. The teleport service changes the pose immediately; it does not simulate the turtle driving between the two positions.
 
 ### Inspect and change a parameter
 
@@ -557,6 +701,39 @@ ros2 action info /turtle1/rotate_absolute
 </details>
 
 ```bash
+ros2 action type /turtle1/rotate_absolute
+```
+
+**Command breakdown:** `action type` asks ROS 2 which interface type the named action uses. It should print:
+
+```text
+turtlesim/action/RotateAbsolute
+```
+
+Use that type name to inspect the action's data fields:
+
+```bash
+ros2 interface show turtlesim/action/RotateAbsolute
+```
+
+**Command breakdown:** `interface show` displays the action definition. An action interface has three sections separated by `---`:
+
+```text
+# The desired heading in radians
+float32 theta
+---
+# The angular displacement in radians to the starting position
+float32 delta
+---
+# The remaining rotation in radians
+float32 remaining
+```
+
+The first section defines the **goal request**. Because its field is named `theta`, the goal message must provide a value using the form `{theta: value}`. The second section defines the final **result**, and the third defines the **feedback** reported while the action runs. You provide only the goal field when using `action send_goal`.
+
+Now compose and send a goal that requests an absolute heading of `1.57` radians:
+
+```bash
 ros2 action send_goal /turtle1/rotate_absolute \
   turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback
 ```
@@ -574,7 +751,121 @@ ros2 action send_goal /turtle1/rotate_absolute \
 
 Observe the feedback while the turtle rotates. An action is appropriate because the operation takes time and has a goal, feedback, and final result.
 
-Stop turtlesim with `Ctrl+C`.
+### Drive the turtle with the keyboard
+
+Keyboard teleoperation is a more interactive way to move the turtle. Unlike teleportation, it publishes velocity commands that make the turtle travel and turn over time.
+
+In WSL/Ubuntu Terminal 2, run:
+
+```bash
+ros2 run turtlesim turtle_teleop_key
+```
+
+**Command breakdown:** `run` starts the `turtle_teleop_key` executable from the `turtlesim` package. This executable creates a teleoperation node that reads arrow-key input and publishes `geometry_msgs/msg/Twist` velocity commands to `/turtle1/cmd_vel`.
+
+Keep the keyboard focus in that terminal and use the arrow keys:
+
+- **Up arrow:** move forward.
+- **Down arrow:** move backward.
+- **Left arrow:** turn counterclockwise.
+- **Right arrow:** turn clockwise.
+
+Before drawing, observe those commands directly. In **WSL/Ubuntu Terminal 3**, run:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+```
+
+**Command breakdown:** Source ROS 2 in Terminal 3 before subscribing to the teleoperation command topic.
+
+```bash
+ros2 topic echo /turtle1/cmd_vel
+```
+
+**Command breakdown:** `topic echo` subscribes to the velocity-command topic and prints every message it receives. This command waits silently until the teleoperation node publishes a command.
+
+Return the keyboard focus to WSL/Ubuntu Terminal 2 and press an arrow key. WSL/Ubuntu Terminal 3 should display a message similar to:
+
+<details>
+<summary>Expected output</summary>
+
+```text
+linear:
+  x: 2.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+```
+
+*The exact values depend on which arrow key was pressed. Forward or backward commands change `linear.x`; turning commands change `angular.z`.*
+
+</details>
+
+This demonstrates the complete command path:
+
+```text
+arrow key → teleoperation node → /turtle1/cmd_vel → turtlesim node → turtle motion
+```
+
+Press `Ctrl+C` in WSL/Ubuntu Terminal 3 to stop `topic echo`. Then return to WSL/Ubuntu Terminal 2 and try drawing a simple square or your initials in the turtlesim window.
+
+When finished driving, press `Ctrl+C` in WSL/Ubuntu Terminal 2 to stop the teleoperation node. Then press `Ctrl+C` in WSL/Ubuntu Terminal 1 to stop turtlesim.
+
+## ROS 2 CLI Cheat Sheet
+
+Use this table to review the commands from Part 1. Text inside angle brackets, such as `<topic>`, is a placeholder that you replace; do not type the angle brackets.
+
+| Purpose | General command | Example from this lab |
+|---|---|---|
+| Prepare a new terminal | `source /opt/ros/<distro>/setup.bash` | `source /opt/ros/jazzy/setup.bash` |
+| Run an installed executable | `ros2 run <package> <executable>` | `ros2 run turtlesim turtlesim_node` |
+| List nodes | `ros2 node list` | `ros2 node list` |
+| Inspect a node | `ros2 node info <node>` | `ros2 node info /talker` |
+| List topics with types | `ros2 topic list -t` | `ros2 topic list -t` |
+| Inspect topic endpoints and QoS | `ros2 topic info <topic> --verbose` | `ros2 topic info /chatter --verbose` |
+| Display topic messages | `ros2 topic echo <topic>` | `ros2 topic echo /turtle1/pose --once` |
+| Measure a topic's rate | `ros2 topic hz <topic>` | `ros2 topic hz /chatter` |
+| Publish a message | `ros2 topic pub --once <topic> <type> "<YAML>"` | `ros2 topic pub --once /chatter std_msgs/msg/String "{data: 'hello'}"` |
+| Inspect message, service, or action fields | `ros2 interface show <interface-type>` | `ros2 interface show std_msgs/msg/String` |
+| List services with types | `ros2 service list -t` | `ros2 service list -t` |
+| Find a service's type | `ros2 service type <service>` | `ros2 service type /spawn` |
+| Call a service | `ros2 service call <service> <type> "<YAML>"` | `ros2 service call /spawn turtlesim/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name: 'practice_turtle'}"` |
+| List a node's parameters | `ros2 param list <node>` | `ros2 param list /turtlesim` |
+| Read a parameter | `ros2 param get <node> <parameter>` | `ros2 param get /turtlesim background_r` |
+| Change a parameter | `ros2 param set <node> <parameter> <value>` | `ros2 param set /turtlesim background_r 100` |
+| List actions with types | `ros2 action list -t` | `ros2 action list -t` |
+| Inspect action endpoints | `ros2 action info <action>` | `ros2 action info /turtle1/rotate_absolute` |
+| Find an action's type | `ros2 action type <action>` | `ros2 action type /turtle1/rotate_absolute` |
+| Send an action goal | `ros2 action send_goal <action> <type> "<YAML>" --feedback` | `ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback` |
+| Visualize the live ROS graph | `rqt_graph` | Select **Nodes/Topics (all)** and click **Refresh** |
+| Drive turtlesim with the keyboard | `ros2 run turtlesim turtle_teleop_key` | Use the arrow keys while its terminal has focus |
+| Stop a foreground command | `Ctrl+C` | Stop `topic hz`, `topic echo`, or a running node |
+
+### How to investigate an unfamiliar interface
+
+Do not try to memorize every topic, service, or action type. Use the ROS graph to discover what a running system provides:
+
+```text
+List available names
+        ↓
+Choose a name and find its type
+        ↓
+Inspect the type with ros2 interface show
+        ↓
+Compose YAML using the displayed field names
+        ↓
+Publish a message, call the service, or send the action goal
+```
+
+The command family depends on the communication pattern:
+
+- **Topic:** `topic list -t` → `topic info` → `interface show` → `topic echo` or `topic pub`
+- **Service:** `service list -t` → `service type` → `interface show` → `service call`
+- **Action:** `action list -t` → `action type` and `action info` → `interface show` → `action send_goal`
 
 ## Part 1 Completion Check
 
@@ -585,6 +876,7 @@ Before continuing to Part 2, confirm that you can:
 - [ ] distinguish a message type from one message instance;
 - [ ] inspect a running graph with ROS CLI tools and `rqt_graph`;
 - [ ] publish a correctly typed message from the command line;
-- [ ] call a service, change a parameter, and send an action goal.
+- [ ] call a service, change a parameter, and send an action goal;
+- [ ] move a turtle to an exact pose and drive it with keyboard teleoperation.
 
 Continue to [Part 2 — Packages, Workspaces, and Launch](ros2_fundamentals_part2.md).

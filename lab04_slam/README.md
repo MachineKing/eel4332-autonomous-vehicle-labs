@@ -2,43 +2,13 @@
 
 ## Before you start — use the current course files
 
-**Expected branch: `main`.** This is the current `main` assignment. First-time user? Fork and clone using [Setup Part 6](../lab00_setup/README.md#part-6--fork-and-clone-the-course-repository). An old ZIP download or an unchanged fork may contain obsolete commands.
+Keep using the course folder you already cloned. In your Ubuntu/WSL terminal, run `git remote -v` from the course folder. Your fetch and push remote `origin` should point to your GitHub fork, and `upstream` should point to the public course repository.
 
-In Ubuntu/WSL, save all editor files and check:
+### Connect your existing clone to your GitHub fork
 
-```bash
-cd ~/courses/eel4332-autonomous-vehicle-labs
-git remote -v
-git branch --show-current
-git status --short
-```
+**If `origin` still points to the public course repository, [create your fork and connect your existing clone first](../docs/UPDATING_COURSE_REPOSITORY.md#1-already-cloned-the-public-course-repository).** If you need a fresh clone, use [Step 2](../docs/UPDATING_COURSE_REPOSITORY.md#2-fork-and-clone-new-students).
 
-`origin` must be your GitHub fork; `upstream` must be `hoanbklucky/eel4332-autonomous-vehicle-labs`. The branch must match the expected name. **If the branch differs or status lists changes, stop here:** [save/commit your work and follow the branch/update guide](../docs/UPDATING_COURSE_REPOSITORY.md) before proceeding. Do not discard edits, especially robot Xacro/configuration changes or maps.
-
-Once on the correct branch with a clean working tree:
-
-```bash
-git fetch upstream &&
-git merge --no-edit upstream/main &&
-git merge-base --is-ancestor upstream/main HEAD &&
-echo "Current checkout includes the latest fetched main course commits"
-git log -1 --oneline
-```
-
-Continue only after the inclusion check succeeds. Reopen **this local README** in VS Code (**WSL: Ubuntu**) and follow it. VS Code Sync or pulling your fork alone does not fetch instructor updates; push your combined commits to your fork after a successful update. A Git update changes files, not installed packages: rebuild only when this lab's setup says it is needed.
-
-**Lab 4 version check:** this lab uses Cartographer in **both TurtleBot3 World (Waffle) and House (Waffle Pi)**. An older one-world or different-SLAM handout is not the current lab. Keep both saved maps for Lab 5.
-
-> [!IMPORTANT]
-> **Stop Gazebo with Ctrl+C in its launch terminal—not just the window's × button.** Closing the GUI can leave the simulation server and ROS nodes running, causing duplicate simulations or a GUI that does not match the robot/world queried from the terminal.
->
-> **Before relaunching, switching worlds, or finishing:**
-> 1. Stop robot motion; save any map/results you need.
-> 2. Press **Ctrl+C** in each teleop, SLAM and Nav2 terminal that is running.
-> 3. Press **Ctrl+C in the simulator launch terminal** (usually Terminal 1).
-> 4. Wait for shutdown messages to finish and the shell prompt to return before launching again.
->
-> If you already closed the window, return to its launch terminal and press Ctrl+C there. If shutdown seems incomplete, check `pgrep -af 'gz sim|gz-sim'` and identify leftover simulation processes before restarting.
+Then follow [Steps 3–5](../docs/UPDATING_COURSE_REPOSITORY.md#3-save-your-work) to save your changes, update local `main` from `upstream`, and push to your fork.
 
 ## Open in VS Code through WSL
 
@@ -55,7 +25,7 @@ Confirm VS Code shows **WSL: Ubuntu** (or your Ubuntu distribution) in the lower
 cd ~/courses/eel4332-autonomous-vehicle-labs/lab04_slam
 ```
 
-Use that Ubuntu terminal for the commands below; follow any later `cd` commands as written. This assumes VS Code is installed on Windows with the **WSL extension**. If the repository is not cloned yet, complete Lab 00's clone step first.
+Use that Ubuntu terminal for the commands below; follow any later `cd` commands as written. This assumes VS Code is installed on Windows with the **WSL extension**. If the repository is not cloned yet, use the inline setup above.
 
 ## Mission
 
@@ -324,13 +294,11 @@ ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
 Confirm `waffle` appears in Gazebo's Entity Tree before restarting teleoperation, SLAM, or navigation in separate sourced terminals. If the robot is still absent, capture the complete launch output rather than repeatedly launching more worlds.
 
 
-
 - Package not found: confirm installation/build succeeded, then source the workspace in that terminal.
 - No robot motion: click the keyboard terminal, check printed velocities, and confirm Gazebo is playing.
 - No map: inspect Cartographer's full error output and check `ros2 topic echo /scan --once`.
 - Do not combine this workflow with the earlier Nav2-minimal simulator, custom TF bridges, or mesh workarounds.
 
-The instructor must pilot World and House mapping, model selection, and both map handoffs to Lab 5 on the course WSL image.
 
 ## References
 

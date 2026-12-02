@@ -1,10 +1,52 @@
 # Fork, clone, select the branch, and keep course files current
 
-Use Ubuntu/WSL and keep the course repository under `~/courses`, separate from ROS workspaces. **Expected branch: `main`.** This is the current `main` assignment. Use the instructor-assigned branch; changing a GitHub browser branch does not change your local files.
+Use Ubuntu/WSL and keep the course repository under `~/courses`, separate from ROS workspaces. **Expected branch: `main`.** Use the instructor-assigned branch; changing a GitHub browser branch does not change your local files.
 
-## 1. Fork and clone (new students)
+## How your repositories connect
 
-1. Sign in to GitHub, open [the course repository](https://github.com/hoanbklucky/eel4332-autonomous-vehicle-labs), and click **Fork → Create fork** under your account. Keep its name. For a non-main assignment, uncheck **Copy the main branch only** if offered. An existing main-only fork can still receive another branch with the fetch steps below; no second fork is needed.
+### If you cloned the public course repository directly
+
+```mermaid
+flowchart LR
+    Course["Public course repository"]
+    Local["Your local clone"]
+    Course -->|Clone or fetch| Local
+    Local -. Push blocked without write access .-> Course
+```
+
+Git initially calls the course repository `origin` in this setup. You can edit and commit locally, but pushing to the course repository requires write access. If you already cloned it this way, follow Step 1 to connect your existing clone to your fork.
+
+### Course workflow with your own fork
+
+```mermaid
+flowchart LR
+    Course["Public course repository"]
+    Fork["Your GitHub fork"]
+    Local["Your local clone"]
+    Course -->|Fork on GitHub| Fork
+    Fork -->|Clone once| Local
+    Local -->|Push to origin| Fork
+```
+
+Fork first so you have a GitHub repository you can push to and share for grading. In your local clone, `origin` points to your fork and `upstream` points to the public course repository. When course files change, fetch from `upstream` and merge locally, then push the updated work to `origin`.
+
+## 1. Already cloned the public course repository?
+
+Keep your files/history; do not delete or reclone over them. Create your fork on GitHub, then run `git remote -v` and `git status`. Use the commands below if `origin` points to `hoanbklucky/eel4332-autonomous-vehicle-labs` and there is no `upstream` remote yet. Replace `YOUR_USERNAME` with your GitHub username.
+
+```bash
+cd ~/courses/eel4332-autonomous-vehicle-labs
+git remote rename origin upstream
+git remote add origin https://github.com/YOUR_USERNAME/eel4332-autonomous-vehicle-labs.git
+git fetch origin
+git remote -v
+```
+
+If either remote already exists, inspect it first; correct a URL with `git remote set-url REMOTE URL` rather than adding duplicates. Check both fetch and push URLs. Changing remotes does not alter files or commits. If working from an old ZIP, preserve it separately, clone your fork in a new folder, then review/copy your own work into that clone.
+
+## 2. Fork and clone (new students)
+
+1. Sign in to GitHub, open [the course repository](https://github.com/hoanbklucky/eel4332-autonomous-vehicle-labs), and click **Fork → Create fork** under your account. Keep its name. The required indoor/outdoor activity is included on `main`.
 2. In Ubuntu/WSL, replace `YOUR_USERNAME` with your actual GitHub username. Run this only for a **new** local copy:
 
 ```bash
@@ -22,84 +64,47 @@ git branch --show-current
 code .
 ```
 
-Stop on any error. `origin` is **your fork** (push work); `upstream` is **the instructor's public repository** (receive updates). The branch must print `main`. Open the cloned folder in VS Code with **WSL: Ubuntu**. Do not use Download ZIP as your working copy: it has no Git history/remotes for updates. Reopening VS Code does not fetch course changes.
+Stop on any error. `origin` is **your fork** (push work); `upstream` is **the public course repository** (receive updates). The branch must print `main`. Open the cloned folder in VS Code with **WSL: Ubuntu**. Do not use Download ZIP as your working copy: it has no Git history/remotes for updates. Reopening VS Code does not fetch course changes.
 
-## 2. Already cloned the instructor repository?
+## 3. Save your work
 
-Keep your files/history; do not delete or reclone over them. Create your fork on GitHub, then run `git remote -v` and `git status`. If `origin` currently points to the instructor and `upstream` does not exist, replace `YOUR_USERNAME` and run:
-
-```bash
-cd ~/courses/eel4332-autonomous-vehicle-labs
-git remote rename origin upstream
-git remote add origin https://github.com/YOUR_USERNAME/eel4332-autonomous-vehicle-labs.git
-git fetch origin
-git remote -v
-```
-
-If either remote already exists, inspect it first; correct a URL with `git remote set-url REMOTE URL` rather than adding duplicates. Check both fetch and push URLs. Changing remotes does not alter files or commits. If working from an old ZIP, preserve it separately, clone your fork in a new folder, then review/copy your own work into that clone.
-
-## 3. Save your work before an update or branch change
-
-Save editor buffers. Run `git branch --show-current`, `git status` and `git diff`. Stage intended source/configuration/maps with VS Code's **+** or `git add path/to/file` using actual paths. Then commit:
+Open a terminal in your local course repository. Check your branch and any pending changes.
 
 ```bash
-git commit -m "Save lab work before course update"
-```
-
-Do not include bags, credentials, virtual environments or ROS build/install/log directories. Back up important **ignored** files separately; ordinary commits/stashes do not protect ignored files. Push your current branch to your fork as a backup, using its actual name. Commit saves locally; push uploads. HTTPS uses supported token/credential-manager authentication or use SSH, not your GitHub account password.
-
-If you cannot commit yet, back up important files outside the repository, then `git stash push --include-untracked -m "Before course update"`. Confirm a stash was created. Apply it with `git stash apply` only after the update succeeds, review conflicts, and commit. Keep the stash until satisfied. Do not use `reset --hard`, `clean -fdx`, Discard Changes, or a force push to update.
-
-## 4. Select the instructor-assigned branch
-
-With saved work and a clean working tree:
-
-```bash
-git fetch upstream
-git branch --list
-```
-
-If local `main` exists, run `git switch main`. If absent, create it from the instructor version:
-
-```bash
-git switch --no-track -c main upstream/main
-```
-
-Use **one** of these switch alternatives, not both. Commits saved on your previous branch remain there. They do not automatically move to the new branch. Review which work is relevant before copying/cherry-picking it; ask the instructor if unsure. Do not merge an entire older assignment branch just to move one model edit. After updating, `git push -u origin main` creates/updates this branch in your fork and sets tracking to your fork, not upstream.
-
-## 5. Update before every lab and final-project session
-
-```bash
-cd ~/courses/eel4332-autonomous-vehicle-labs
-git remote -v
 git branch --show-current
-git status --short
+git status
 ```
 
-Verify branch `main`, correct remotes, and no pending changes before proceeding:
+Use `main` for the final project. If you are on a different branch and have edits, save them on that branch before switching. If you need those edits on `main`, ask for help moving them.
+
+If you have changes to keep, stage just those files using **+** in VS Code Source Control, then commit them.
 
 ```bash
-git fetch upstream &&
-git merge --no-edit upstream/main &&
-git merge-base --is-ancestor upstream/main HEAD &&
-echo "Current checkout includes the latest fetched main course commits"
-git log -1 --oneline
+git commit -m "Save project work"
 ```
 
-Then back up the combined result to your fork:
+If `git status` says your working tree is clean, skip the commit.
+
+## 4. Get the latest course files
+
+Once your working tree is clean, switch to `main`, fetch the course updates from `upstream`, and merge them into your local branch. Run these in order and stop if a command fails.
+
+```bash
+git switch main
+git fetch upstream
+git merge upstream/main
+```
+
+If Git reports a merge conflict, pause and ask for help before continuing.
+
+## 5. Push your work to your fork
+
+After the merge succeeds, upload your local commits to your GitHub fork.
 
 ```bash
 git push -u origin main
 ```
 
-The inclusion check confirms **all commits from the latest successfully fetched instructor branch are in your local history**, even if you also have your own commits. A clean `git status`, `Already up to date` from your fork, or a recent student commit alone does not prove this. Repeat the fetch/update when the instructor announces changes.
-
-If your fork has newer commits and rejects the push, fetch `origin`, merge `origin/main`, resolve conflicts, and push again. Do not force-push. VS Code **Sync Changes** / ordinary Pull synchronize the tracked fork; they do not replace fetching `upstream`.
-
-## 6. Conflicts, verification and installed software
-
-On a conflict, stop and run `git status`. Use VS Code's Merge Editor to combine both sides, stage resolved files and `git commit` to finish. Do not blindly choose one entire side; it can remove robot settings or new course instructions. `git merge --abort` cancels an in-progress merge. Ask for help if unsure, then rerun the inclusion check after resolving.
-
-Reopen this branch's **local lab README** and use its commands, not an old browser tab, PDF or archived lab folder. Git updates files, not installed ROS packages. For the final: restart for changed SDF/world files; rerun its build helper and source the workspace for model/script/bridge/install changes. Preserve your edited Goosebot source and maps; do not repeat the upstream clone/copy to update the course.
+Open your fork on GitHub to check that your latest work is there. Open the local project README for your next lab step.
 
 Official references: [Fork a repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo), [Syncing a fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork), [VS Code in WSL](https://code.visualstudio.com/docs/remote/wsl).

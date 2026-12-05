@@ -1,0 +1,65 @@
+{
+  "comparison": "Identical recording; known spawn pose, no ground-truth estimator input",
+  "scope": "Offline planar position fusion; baseline IMU/odometry EKF and Nav2 unchanged",
+  "motion_source": "wheel_joint_velocity",
+  "controlled_prediction_scale": 1.15,
+  "controlled_case_is_artificial": true,
+  "settings": {
+    "initial_std_m": 0.25,
+    "process_variance_m2_per_s": 0.0025,
+    "process_variance_m2_per_m": 0.04,
+    "fallback_horizontal_std_deg": 1.5e-05,
+    "gps_gate_mahalanobis_squared": 25.0,
+    "max_world_radius_m": 2000.0,
+    "max_interpolation_gap_s": 0.5,
+    "controlled_prediction_scale": 1.15
+  },
+  "metrics": {
+    "unmodified": {
+      "baseline": {
+        "rmse_m": 0.058356104176987375,
+        "final_error_m": 0.009010689052917974,
+        "max_error_m": 0.09801247757189732
+      },
+      "fused": {
+        "rmse_m": 0.2545757372499873,
+        "final_error_m": 0.1599774237611536,
+        "max_error_m": 0.6203312082224731
+      },
+      "rtk": {
+        "rmse_m": 0.025270003794390813,
+        "final_error_m": 0.01112502251950333,
+        "max_error_m": 0.07730943307679843
+      },
+      "gps_updates_accepted": 500,
+      "gps_updates_rejected": 0,
+      "rtk_updates_accepted": 500,
+      "rtk_updates_rejected": 0,
+      "scored_samples": 3000,
+      "scored_fraction": 0.9986684420772304
+    },
+    "controlled_scale_error": {
+      "baseline": {
+        "rmse_m": 1.174285553603965,
+        "final_error_m": 0.020841311043585213,
+        "max_error_m": 2.262591003376879
+      },
+      "fused": {
+        "rmse_m": 0.37986153173725007,
+        "final_error_m": 0.18887744380656987,
+        "max_error_m": 0.8925475697199924
+      },
+      "rtk": {
+        "rmse_m": 0.026009879750428688,
+        "final_error_m": 0.011125204829024229,
+        "max_error_m": 0.07968807649152394
+      },
+      "gps_updates_accepted": 500,
+      "gps_updates_rejected": 0,
+      "rtk_updates_accepted": 500,
+      "rtk_updates_rejected": 0,
+      "scored_samples": 3000,
+      "scored_fraction": 0.9986684420772304
+    }
+  }
+}
